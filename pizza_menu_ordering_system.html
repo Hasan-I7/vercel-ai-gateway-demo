@@ -1,0 +1,202 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--red:#D85A30;--red-dark:#993C1D;--cream:#FAEEDA;--cream-dark:#FAC775}
+  body{font-family:'Lato',sans-serif;background:transparent}
+  .wrap{max-width:680px;margin:0 auto;padding:0 0 2rem}
+  .hero{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:2rem 1.5rem 1.5rem;margin-bottom:1.5rem;text-align:center;border:0.5px solid var(--color-border-tertiary)}
+  .hero-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--red);letter-spacing:-0.5px}
+  .hero-sub{font-size:13px;color:var(--color-text-secondary);margin-top:4px;letter-spacing:2px;text-transform:uppercase}
+  .tabs{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+  .tab{padding:6px 16px;border-radius:999px;border:0.5px solid var(--color-border-secondary);font-size:13px;font-weight:700;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all .15s}
+  .tab.active{background:var(--red);color:#fff;border-color:var(--red)}
+  .section-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--color-text-primary);margin-bottom:1rem}
+  .items-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:1.5rem}
+  .item-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;cursor:pointer;transition:all .15s;position:relative}
+  .item-card:hover{border-color:var(--red)}
+  .item-badge{position:absolute;top:10px;right:10px;background:#FAEEDA;color:#993C1D;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .item-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--color-text-primary);margin-bottom:4px}
+  .item-desc{font-size:12px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:10px;min-height:36px}
+  .item-footer{display:flex;align-items:center;justify-content:space-between}
+  .item-price{font-size:16px;font-weight:700;color:var(--red)}
+  .add-btn{width:28px;height:28px;border-radius:50%;background:var(--red);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:transform .1s}
+  .add-btn:active{transform:scale(0.9)}
+  .cart-bar{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-top:0.5rem}
+  .cart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .cart-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--color-text-primary)}
+  .cart-empty{font-size:13px;color:var(--color-text-secondary);text-align:center;padding:1rem 0}
+  .cart-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .cart-item:last-child{border-bottom:none}
+  .ci-name{flex:1;font-size:13px;font-weight:700;color:var(--color-text-primary)}
+  .ci-qty{display:flex;align-items:center;gap:6px}
+  .qty-btn{width:22px;height:22px;border-radius:50%;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--color-text-primary);line-height:1}
+  .ci-count{font-size:13px;font-weight:700;min-width:16px;text-align:center;color:var(--color-text-primary)}
+  .ci-price{font-size:13px;font-weight:700;color:var(--red);min-width:48px;text-align:right}
+  .cart-total{display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:4px}
+  .total-label{font-size:14px;color:var(--color-text-secondary)}
+  .total-amount{font-size:20px;font-weight:700;color:var(--red);font-family:'Playfair Display',serif}
+  .order-btn{width:100%;margin-top:12px;padding:12px;background:var(--red);color:#fff;border:none;border-radius:var(--border-radius-md);font-size:15px;font-weight:700;cursor:pointer;font-family:'Lato',sans-serif;letter-spacing:0.5px;transition:background .15s}
+  .order-btn:hover{background:var(--red-dark)}
+  .order-btn:disabled{background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:default}
+  .badge-count{background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;margin-left:6px}
+  .success-msg{text-align:center;padding:1.5rem;color:var(--color-text-secondary);font-size:14px;display:none}
+</style>
+<h2 class="sr-only">Pizza Bella — Italian restaurant menu with cart and ordering system</h2>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-title">Pizza Bella</div>
+    <div class="hero-sub">Authentic Italian · Wood-fired since 1987</div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" onclick="setTab('pizza')">🍕 Pizzas</button>
+    <button class="tab" onclick="setTab('pasta')">🍝 Pasta</button>
+    <button class="tab" onclick="setTab('antipasti')">🧀 Antipasti</button>
+    <button class="tab" onclick="setTab('drinks')">🥤 Drinks</button>
+    <button class="tab" onclick="setTab('desserts')">🍮 Desserts</button>
+  </div>
+
+  <div class="section-title" id="section-title">Pizzas</div>
+  <div class="items-grid" id="menu-grid"></div>
+
+  <div class="cart-bar">
+    <div class="cart-header">
+      <div class="cart-title">Your order <span class="badge-count" id="cart-count" style="display:none">0</span></div>
+    </div>
+    <div id="cart-items"><div class="cart-empty">Add items to start your order</div></div>
+    <div id="cart-total" style="display:none">
+      <div class="cart-total">
+        <span class="total-label">Total</span>
+        <span class="total-amount" id="total-display">$0.00</span>
+      </div>
+      <button class="order-btn" id="order-btn" onclick="placeOrder()">Place order</button>
+    </div>
+    <div class="success-msg" id="success-msg">
+      <i class="ti ti-circle-check" style="font-size:32px;color:#1D9E75;display:block;margin-bottom:8px"></i>
+      Order placed! Your food will be ready in 25–35 minutes.
+    </div>
+  </div>
+</div>
+
+<script>
+const menu = {
+  pizza:[
+    {id:'p1',name:'Margherita',desc:'San Marzano tomato, fior di latte, fresh basil, EVOO',price:14,badge:'Classic'},
+    {id:'p2',name:'Quattro Stagioni',desc:'Artichokes, ham, mushrooms, olives, tomato',price:17},
+    {id:'p3',name:'Diavola',desc:'Spicy salami, chilli oil, tomato, mozzarella',price:16,badge:'🔥 Spicy'},
+    {id:'p4',name:'Prosciutto e Funghi',desc:'San Daniele ham, mixed mushrooms, mozzarella',price:18},
+    {id:'p5',name:'Tartufo',desc:'Black truffle cream, mozzarella, porcini, rocket',price:22,badge:'Chef\'s pick'},
+    {id:'p6',name:'Vegetariana',desc:'Roasted peppers, zucchini, eggplant, cherry tomato',price:15},
+  ],
+  pasta:[
+    {id:'pa1',name:'Carbonara',desc:'Guanciale, pecorino, egg yolk, black pepper',price:15,badge:'Classic'},
+    {id:'pa2',name:'Cacio e Pepe',desc:'Tonnarelli, pecorino romano, Parmigiano, pepper',price:13},
+    {id:'pa3',name:'Bolognese',desc:'Slow-cooked beef ragù, tagliatelle, Parmigiano',price:16},
+    {id:'pa4',name:'Arrabbiata',desc:'Penne, spicy tomato, garlic, parsley',price:12,badge:'Vegan'},
+    {id:'pa5',name:'Truffle Tagliolini',desc:'Fresh egg pasta, black truffle, butter, sage',price:21,badge:'Chef\'s pick'},
+  ],
+  antipasti:[
+    {id:'a1',name:'Bruschetta al Pomodoro',desc:'Toasted sourdough, fresh tomato, garlic, basil',price:8},
+    {id:'a2',name:'Burrata & Prosciutto',desc:'Creamy burrata, 24-month Parma ham, honey',price:14,badge:'Popular'},
+    {id:'a3',name:'Carpaccio di Manzo',desc:'Thinly sliced beef, capers, rocket, lemon dressing',price:13},
+    {id:'a4',name:'Calamari Fritti',desc:'Crispy fried squid, lemon aioli, sea salt',price:11},
+  ],
+  drinks:[
+    {id:'d1',name:'San Pellegrino',desc:'Still or sparkling mineral water, 500ml',price:4},
+    {id:'d2',name:'Aperol Spritz',desc:'Aperol, Prosecco, soda, orange slice',price:11},
+    {id:'d3',name:'Chianti Classico',desc:'Glass of Chianti Classico DOCG, Tuscany',price:9,badge:'House wine'},
+    {id:'d4',name:'Espresso',desc:'Double shot, freshly ground Italian beans',price:3},
+    {id:'d5',name:'Limonata',desc:'House-made sparkling lemonade with mint',price:5},
+  ],
+  desserts:[
+    {id:'ds1',name:'Tiramisu',desc:'Classic recipe — mascarpone, espresso, ladyfinger, cocoa',price:8,badge:'Must-try'},
+    {id:'ds2',name:'Panna Cotta',desc:'Vanilla panna cotta, wild berry coulis',price:7},
+    {id:'ds3',name:'Cannoli Siciliani',desc:'Crispy shells, ricotta, pistachio, orange zest',price:8},
+    {id:'ds4',name:'Gelato (3 scoops)',desc:'Ask your server for today\'s flavours',price:6},
+  ]
+};
+const sectionLabels={pizza:'Pizzas',pasta:'Pasta',antipasti:'Antipasti',drinks:'Drinks',desserts:'Desserts'};
+let currentTab='pizza';
+let cart={};
+
+function setTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',Object.keys(menu)[i]===tab);
+  });
+  document.getElementById('section-title').textContent=sectionLabels[tab];
+  renderGrid();
+}
+
+function renderGrid(){
+  const grid=document.getElementById('menu-grid');
+  grid.innerHTML=menu[currentTab].map(item=>`
+    <div class="item-card">
+      ${item.badge?`<div class="item-badge">${item.badge}</div>`:''}
+      <div class="item-name">${item.name}</div>
+      <div class="item-desc">${item.desc}</div>
+      <div class="item-footer">
+        <div class="item-price">$${item.price.toFixed(2)}</div>
+        <button class="add-btn" onclick="addToCart('${item.id}','${item.name.replace(/'/g,"\\'")}',${item.price})" aria-label="Add ${item.name} to cart">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id,name,price){
+  if(cart[id]){cart[id].qty++;}
+  else{cart[id]={name,price,qty:1};}
+  renderCart();
+}
+
+function changeQty(id,delta){
+  if(!cart[id])return;
+  cart[id].qty+=delta;
+  if(cart[id].qty<=0)delete cart[id];
+  renderCart();
+}
+
+function renderCart(){
+  const keys=Object.keys(cart);
+  const countEl=document.getElementById('cart-count');
+  const totalCount=keys.reduce((s,k)=>s+cart[k].qty,0);
+  if(totalCount>0){countEl.style.display='inline';countEl.textContent=totalCount;}
+  else{countEl.style.display='none';}
+
+  const itemsEl=document.getElementById('cart-items');
+  const totalEl=document.getElementById('cart-total');
+  if(keys.length===0){
+    itemsEl.innerHTML='<div class="cart-empty">Add items to start your order</div>';
+    totalEl.style.display='none';
+    return;
+  }
+  let total=0;
+  itemsEl.innerHTML=keys.map(k=>{
+    const it=cart[k];
+    const sub=it.price*it.qty;
+    total+=sub;
+    return `<div class="cart-item">
+      <div class="ci-name">${it.name}</div>
+      <div class="ci-qty">
+        <button class="qty-btn" onclick="changeQty('${k}',-1)" aria-label="Remove one">−</button>
+        <span class="ci-count">${it.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${k}',1)" aria-label="Add one">+</button>
+      </div>
+      <div class="ci-price">$${sub.toFixed(2)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('total-display').textContent='$'+total.toFixed(2);
+  totalEl.style.display='block';
+}
+
+function placeOrder(){
+  document.getElementById('cart-items').style.display='none';
+  document.getElementById('cart-total').style.display='none';
+  document.getElementById('success-msg').style.display='block';
+  document.getElementById('cart-count').style.display='none';
+  cart={};
+}
+
+renderGrid();
+</script>
